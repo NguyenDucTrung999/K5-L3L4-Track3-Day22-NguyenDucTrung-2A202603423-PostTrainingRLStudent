@@ -171,6 +171,7 @@ def build_splits(rows: list[dict], heldout_families: tuple[str, ...]) -> dict[st
         prepared.append((
             task_id,
             SPLIT_PRIORITY[target_split],
+            SPLIT_PRIORITY[orig_split],
             canonical_json,
             target_split,
             p_hash,
@@ -179,14 +180,14 @@ def build_splits(rows: list[dict], heldout_families: tuple[str, ...]) -> dict[st
         ))
 
     # Duyệt theo id tăng dần; khi trùng id, ưu tiên heldout -> dev -> train_pool rồi JSON chuẩn.
-    prepared.sort(key=lambda item: (item[0], item[1], item[2]))
+    prepared.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
 
     splits: dict[str, list[dict]] = {"train_pool": [], "dev": [], "heldout": []}
     seen_ids: set[str] = set()
     seen_prompts: set[str] = set()
     seen_fingerprints: set[str] = set()
 
-    for task_id, _, _, target_split, p_hash, fingerprint, row in prepared:
+    for task_id, _, _, _, target_split, p_hash, fingerprint, row in prepared:
         if task_id in seen_ids or p_hash in seen_prompts or fingerprint in seen_fingerprints:
             continue
         seen_ids.add(task_id)
