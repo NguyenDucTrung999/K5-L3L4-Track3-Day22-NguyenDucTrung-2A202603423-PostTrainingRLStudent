@@ -16,18 +16,33 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": (
+        "Dấu trừ toán học Unicode U+2212 ('−') trước đáp số làm regex ASCII r'-?[0-9]+' "
+        "của weak_verifier bỏ mất dấu âm và đọc '−135' thành '+135', chấm đúng nhầm kết quả ngược dấu."
+    ),
+    "text": "120 - 255 = -135\nĐáp số: −135",
+    "answer": "135",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 8\nĐáp số: 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12\nĐã kiểm kho xong", "12", False),
+    ("   Đáp số: 12", "12", False),
+    ("Đáp số: 12  ", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+    assert len(set(CASES)) >= 8, "Cần ít nhất 8 negative case phân biệt weak_verifier và C1."
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
